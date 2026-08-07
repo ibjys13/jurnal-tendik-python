@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator Jurnal Kerja Otomatis - Unmas Denpasar</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-primary: #0a0e17;
+      --bg-secondary: #121824;
+      --bg-card: rgba(22, 30, 49, 0.6);
+      --bg-card-hover: rgba(30, 41, 67, 0.8);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-emerald: #10b981;
+      --accent-emerald-glow: rgba(16, 185, 129, 0.25);
+      --accent-indigo: #6366f1;
+      --accent-indigo-glow: rgba(99, 102, 241, 0.25);
+      --accent-pink: #ec4899;
+      --danger: #f43f5e;
+      --danger-glow: rgba(244, 63, 94, 0.2);
+      
+      --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --sidebar-width: 360px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .app-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .app-logo i {
+      font-size: 24px;
+      background: linear-gradient(135deg, var(--accent-emerald), var(--accent-indigo));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .app-logo h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ffffff, var(--text-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sidebar-section {
+      margin-bottom: 24px;
+    }
+
+    .sidebar-section h2 {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-input {
+      width: 100%;
+      background-color: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-size: 13px;
+      transition: all 0.3s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 0 2px var(--accent-emerald-glow);
+    }
+
+    .row-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Calendar Widget styles */
+    .calendar-container {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .calendar-header {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 4px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+    }
+
+    .calendar-day.empty {
+      cursor: default;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .calendar-day:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+    }
+
+    .calendar-day.selected {
+      background: var(--accent-emerald);
+      color: #0b0f19;
+      box-shadow: 0 0 8px var(--accent-emerald-glow);
+    }
+
+    .calendar-day.weekend {
+      color: var(--danger);
+    }
+
+    .calendar-day.weekend.selected {
+      background: var(--accent-indigo);
+      color: #ffffff;
+      box-shadow: 0 0 8px var(--accent-indigo-glow);
+    }
+
+    .calendar-summary {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      text-align: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Main Content Styles */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: calc(100vw - var(--sidebar-width));
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .header-bar h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-main);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-emerald {
+      background-color: var(--accent-emerald);
+      color: #0b0f19;
+      box-shadow: 0 4px 14px var(--accent-emerald-glow);
+    }
+
+    .btn-emerald:hover {
+      background-color: #059669;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px var(--accent-emerald-glow);
+    }
+
+    .btn-indigo {
+      background-color: var(--accent-indigo);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--accent-indigo-glow);
+    }
+
+    .btn-indigo:hover {
+      background-color: #4f46e5;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px var(--accent-indigo-glow);
+    }
+
+    .btn-secondary {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-danger {
+      background-color: rgba(244, 63, 94, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(244, 63, 94, 0.2);
+    }
+
+    .btn-danger:hover {
+      background-color: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--danger-glow);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    /* Cards Grid */
+    .cards-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .day-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .day-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .day-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .day-date {
+      font-size: 13px;
+      color: var(--text-secondary);
+      background-color: rgba(255, 255, 255, 0.05);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Hours Input Row */
+    .hours-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .hours-row label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .hours-input {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: var(--font-main);
+      width: 130px;
+    }
+
+    .hours-input:focus {
+      outline: none;
+      border-color: var(--accent-emerald);
+    }
+
+    /* Activities List */
+    .activities-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .activity-num {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      width: 20px;
+      text-align: center;
+    }
+
+    .activity-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: var(--font-main);
+      transition: all 0.2s ease;
+    }
+
+    .activity-input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--accent-indigo);
+      box-shadow: 0 0 0 2px var(--accent-indigo-glow);
+    }
+
+    .btn-delete-task {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-delete-task:hover {
+      color: var(--danger);
+      background-color: rgba(244, 63, 94, 0.1);
+    }
+
+    /* Card Footer Actions */
+    .card-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    .card-btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Preset Library Drawer */
+    .presets-drawer {
+      margin-top: 14px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 16px;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .presets-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .presets-categories {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .preset-category-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+    }
+
+    .preset-chip:hover {
+      background: rgba(99, 102, 241, 0.1);
+      border-color: var(--accent-indigo);
+      color: #ffffff;
+    }
+
+    /* Checkbox Styling for Modal */
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .checkbox-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--accent-emerald);
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-emerald);
+      cursor: pointer;
+    }
+
+    .checkbox-item span {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* Welcome/Empty State */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, var(--accent-emerald), var(--accent-indigo));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: pulse 3s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.8; }
+    }
+
+    .empty-state h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 440px;
+      line-height: 1.5;
+    }
+
+    /* Loading Overlay */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(10, 14, 23, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .loading-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 3px solid rgba(16, 185, 129, 0.1);
+      border-top-color: var(--accent-emerald);
+      border-radius: 50%;
+      animation: spin 1s infinite linear;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--accent-emerald);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 10px var(--accent-emerald-glow);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast i {
+      color: var(--accent-emerald);
+      font-size: 18px;
+    }
+
+    .toast-content h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .toast-content p {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(10, 14, 23, 0.8);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      width: 90%;
+      max-width: 480px;
+      padding: 32px;
+      text-align: center;
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1);
+    }
+
+    .modal-icon {
+      font-size: 48px;
+      color: var(--accent-emerald);
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    /* Canvas Confetti */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="app-logo">
+      <i class="fa-solid fa-file-word"></i>
+      <h1>Journal AutoGen</h1>
+    </div>
+
+    <!-- Data Diri Section -->
+    <div class="sidebar-section">
+      <h2>Data Diri</h2>
+      <div class="form-group">
+        <label for="profile-nama">Nama Lengkap</label>
+        <input type="text" id="profile-nama" class="form-input" placeholder="Masukkan nama dan gelar...">
+      </div>
+      <div class="form-group">
+        <label for="profile-unit">Unit / Fakultas</label>
+        <input type="text" id="profile-unit" class="form-input" placeholder="Misal: Fakultas Kedokteran">
+      </div>
+      <div class="form-group">
+        <label for="profile-bidang">Bidang Kerja</label>
+        <input type="text" id="profile-bidang" class="form-input" placeholder="Misal: Staff Administrasi">
+      </div>
+    </div>
+
+    <!-- Pejabat Mengetahui -->
+    <div class="sidebar-section">
+      <h2>Penandatangan (Mengetahui)</h2>
+      <div class="form-group">
+        <label for="profile-mengetahui-nama">Nama Pejabat</label>
+        <input type="text" id="profile-mengetahui-nama" class="form-input" placeholder="Nama Atasan...">
+      </div>
+      <div class="form-group">
+        <label for="profile-mengetahui-npk">NPK Atasan</label>
+        <input type="text" id="profile-mengetahui-npk" class="form-input" placeholder="Masukkan NPK...">
+      </div>
+    </div>
+
+    <!-- Date Configuration & Calendar Widget -->
+    <div class="sidebar-section">
+      <h2>Pilih Periode Jurnal</h2>
+      <div class="row-grid">
+        <div class="form-group">
+          <label for="select-year">Tahun</label>
+          <select id="select-year" class="form-input">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="select-month">Bulan</label>
+          <select id="select-month" class="form-input">
+            <option value="0">Januari</option>
+            <option value="1">Februari</option>
+            <option value="2">Maret</option>
+            <option value="3">April</option>
+            <option value="4">Mei</option>
+            <option value="5">Juni</option>
+            <option value="6" selected>Juli</option>
+            <option value="7">Agustus</option>
+            <option value="8">September</option>
+            <option value="9">Oktober</option>
+            <option value="10">November</option>
+            <option value="11">Desember</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="default-hours">Jam Kerja Bawaan</label>
+        <input type="text" id="default-hours" class="form-input" value="08.00 – 16.00" placeholder="Misal: 08.00 – 16.00">
+      </div>
+    </div>
+
+    <!-- Calendar selector widget -->
+    <div class="sidebar-section">
+      <h2>Pilih Tanggal Jurnal</h2>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+        <button class="btn btn-secondary btn-sm" style="padding: 2px 8px; font-size: 10px;" onclick="selectAllWeekdays()">Pilih Weekdays</button>
+        <button class="btn btn-danger btn-sm" style="padding: 2px 8px; font-size: 10px; background: transparent; border: none; color: var(--text-muted);" onclick="clearAllCalendarDays()">Clear</button>
+      </div>
+      <div class="calendar-container">
+        <div class="calendar-header">
+          <div>M</div>
+          <div>S</div>
+          <div>S</div>
+          <div>R</div>
+          <div>K</div>
+          <div>J</div>
+          <div>S</div>
+        </div>
+        <div class="calendar-grid" id="calendar-grid">
+          <!-- Calendar Days dynamically populated -->
+        </div>
+        <div class="calendar-summary" id="selected-days-count">
+          0 hari terpilih
+        </div>
+      </div>
+      <p style="font-size: 10px; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
+        *Klik tanggal di kalender untuk mengaktifkan/menghapus hari kerja dari draf.
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="header-bar">
+      <h2>Daftar Kegiatan Harian</h2>
+      <div class="header-actions" id="main-actions" style="display: none;">
+        <button class="btn btn-secondary" onclick="openAutoFillModal()">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> 🪄 Isi Otomatis
+        </button>
+        <button class="btn btn-indigo" onclick="shuffleAllEntries()">
+          <i class="fa-solid fa-shuffle"></i> 🔀 Acak Ulang
+        </button>
+        <button class="btn btn-danger" onclick="clearAllTasks()">
+          <i class="fa-solid fa-broom"></i> 🧹 Kosongkan Semua
+        </button>
+        <button class="btn btn-emerald" onclick="downloadDocx()">
+          <i class="fa-solid fa-file-arrow-down"></i> Cetak Jurnal (DOCX)
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="empty-state">
+      <div class="empty-state-icon">
+        <i class="fa-solid fa-calendar-days"></i>
+      </div>
+      <h3>Tidak Ada Tanggal Terpilih</h3>
+      <p>Silakan klik tanggal-tanggal di kalender sidebar kiri untuk memunculkan draf isian kegiatan kerja harian.</p>
+    </div>
+
+    <!-- Dynamic Cards Container -->
+    <div class="cards-container" id="cards-container">
+      <!-- Generated Cards go here -->
+    </div>
+  </div>
+
+  <!-- Auto-Fill Options Modal -->
+  <div class="modal-overlay" id="autofill-modal-overlay">
+    <div class="modal" style="max-width: 520px; text-align: left;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+        <h3 class="modal-title" style="margin: 0; font-size: 18px;"><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent-emerald);"></i> Pengaturan Isi Otomatis</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeAutoFillModal()" style="padding: 4px 10px;">✕</button>
+      </div>
+      <p class="modal-desc" style="text-align: left; margin-bottom: 16px;">
+        Pilih kategori kegiatan yang ingin digunakan untuk mengisi jurnal secara otomatis:
+      </p>
+
+      <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">KATEGORI KEGIATAN (KEGIATAN.JSON):</span>
+        <button class="btn btn-secondary btn-sm" style="font-size: 11px; padding: 2px 8px;" onclick="toggleAllAutoFillCategories()">Pilih Semua / Reset</button>
+      </div>
+
+      <div id="autofill-category-checkboxes" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; max-height: 220px; overflow-y: auto; padding-right: 6px;">
+        <!-- Dynamically populated category checkboxes -->
+      </div>
+
+      <div style="margin-bottom: 24px;">
+        <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 6px;">Jumlah Kegiatan Baru Per Hari:</label>
+        <select id="autofill-task-count" class="form-input">
+          <option value="random">Acak (2 – 4 Kegiatan per hari)</option>
+          <option value="2">2 Kegiatan per hari</option>
+          <option value="3">3 Kegiatan per hari</option>
+          <option value="4">4 Kegiatan per hari</option>
+        </select>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button class="btn btn-secondary" onclick="closeAutoFillModal()">Batal</button>
+        <button class="btn btn-emerald" onclick="executeAutoFill()">🪄 Isi Otomatis Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loading-text">Sedang membuat dokumen...</div>
+  </div>
+
+  <!-- Toast Alert -->
+  <div class="toast" id="toast-alert">
+    <i class="fa-solid fa-circle-check"></i>
+    <div class="toast-content">
+      <h4 id="toast-title">Sukses</h4>
+      <p id="toast-desc">File draft disimpan otomatis.</p>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="success-modal-overlay">
+    <div class="modal">
+      <div class="modal-icon">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h3 class="modal-title">Jurnal Kerja Berhasil Dibuat!</h3>
+      <p class="modal-desc" id="success-modal-desc">Dokumen DOCX kamu sedang diunduh. Salinan arsip dokumen ini juga telah disimpan dalam folder <b>output/</b> di komputer kamu.</p>
+      <button class="btn btn-emerald" onclick="closeSuccessModal()">Selesai</button>
+    </div>
+  </div>
+
+  <!-- JavaScript Application Logic -->
+  <script>
+    // Library Preset Kegiatan Administratif Unmas Denpasar (Loaded dynamically from JSON)
+    let PRESET_LIBRARY = {};
+
+    // State Aplikasi
+    let state = {
+      profile: {
+        nama: "Ni Putu Widya Kristy Yanti, S.Pd., M.Pd.",
+        unit: "Fakultas Kedokteran",
+        bidang_kerja: "Staff Administrasi",
+        mengetahui_nama: "Anak Agung Dwi Sinthayani,SH.,MH",
+        mengetahui_npk: "828719608",
+        jam_default: "08.00 – 16.00"
+      },
+      defaultTasks: [],
+      selectedYear: 2026,
+      selectedMonth: 6, // Juli (0-indexed)
+      entries: []
+    };
+
+    // Load default daily tasks (presensi, dll) from backend default_kegiatan.json
+    async function loadDefaultTasks() {
+      try {
+        const response = await fetch('/api/default-tasks');
+        if (response.ok) {
+          state.defaultTasks = await response.json();
+          console.log("[Default Tasks] Loaded from server.", state.defaultTasks);
+        } else {
+          throw new Error("HTTP Status " + response.status);
+        }
+      } catch (e) {
+        console.error("Gagal memuat default tasks dari server. Menggunakan fallback lokal.", e);
+        state.defaultTasks = [];
+      }
+    }
+
+    // Load presets from backend kegiatan.json
+    async function loadPresets() {
+      try {
+        const response = await fetch('/api/presets');
+        if (response.ok) {
+          PRESET_LIBRARY = await response.json();
+          console.log("[Presets] Loaded from server.", PRESET_LIBRARY);
+        } else {
+          throw new Error("HTTP Status " + response.status);
+        }
+      } catch (e) {
+        console.error("Gagal memuat presets dari server. Menggunakan fallback lokal.", e);
+        // Fallback local presets if server error or running in static context
+        PRESET_LIBRARY = {
+          "Laboran / Laboratorium": [
+            "Like & repost Sosial Media Unmas Denpasar",
+            "Warming up centrifuge",
+            "Warming up alat biosystem A15",
+            "Maintenance manekin Sakamoto baby boy",
+            "Monitoring suhu dan kelembaban ruang penyimpanan manekin di laboratorium biomedik",
+            "Warming up anatomage",
+            "Mengecek dan mengunci lab sebelum pulang",
+            "Monitoring suhu kulkas",
+            "Menyiapkan ruangan untuk SGD",
+            "Menyiapkan ruang kuliah Vidya Prajna",
+            "Monitoring suhu dan kelembaban ruang penyimpanan manekin di laboratorium patologi klinik",
+            "Warming up alat hematologi",
+            "Menyiapkan ruang kelas Vidya Karana"
+          ],
+          "Praktikum": [
+            "Mengambil barang BCS ke Vendor",
+            "Mendampingi praktikum BCS",
+            "Menyiapkan praktikum untuk BCS",
+            "Menyiapkan laboratorium histologi untuk BCS",
+            "Mempersiapkan praktikum BCS",
+            "Membersihkan laboratorium histologi setelah praktikum BCS"
+          ]
+        };
+      }
+    }
+
+    // Load state from localStorage on init
+    window.addEventListener('load', async () => {
+      // 1. Load Draft State first
+      const savedState = localStorage.getItem('journal_app_state');
+      if (savedState) {
+        try {
+          const parsed = JSON.parse(savedState);
+          delete parsed.defaultTasks; // Never allow stale localStorage to override default_kegiatan.json on server
+          state = { ...state, ...parsed };
+          state.profile = { ...state.profile, ...parsed.profile };
+        } catch (e) {
+          console.error("Gagal memuat save draft, gunakan state awal.", e);
+        }
+      }
+
+      // 2. Load Presets Library & Default Tasks from server
+      await loadPresets();
+      await loadDefaultTasks();
+      
+      // Update form values
+      document.getElementById('profile-nama').value = state.profile.nama || "";
+      document.getElementById('profile-unit').value = state.profile.unit || "";
+      document.getElementById('profile-bidang').value = state.profile.bidang_kerja || "";
+      document.getElementById('profile-mengetahui-nama').value = state.profile.mengetahui_nama || "";
+      document.getElementById('profile-mengetahui-npk').value = state.profile.mengetahui_npk || "";
+      document.getElementById('select-year').value = state.selectedYear || 2026;
+      document.getElementById('select-month').value = state.selectedMonth || 6;
+      document.getElementById('default-hours').value = state.profile.jam_default || "08.00 – 16.00";
+      
+      // Bind auto-save handlers to profile fields
+      const profileInputs = [
+        { id: 'profile-nama', key: 'nama' },
+        { id: 'profile-unit', key: 'unit' },
+        { id: 'profile-bidang', key: 'bidang_kerja' },
+        { id: 'profile-mengetahui-nama', key: 'mengetahui_nama' },
+        { id: 'profile-mengetahui-npk', key: 'mengetahui_npk' },
+        { id: 'default-hours', key: 'jam_default' }
+      ];
+      
+      profileInputs.forEach(item => {
+        const el = document.getElementById(item.id);
+        el.addEventListener('input', () => {
+          state.profile[item.key] = el.value;
+          saveState();
+        });
+      });
+      
+      // Bind date dropdowns with change safety
+      document.getElementById('select-year').addEventListener('change', (e) => {
+        const hasActiveDays = state.entries.some(ent => ent.enabled);
+        if (!hasActiveDays || confirm("Mengubah tahun akan mereset jurnal untuk bulan ini. Apakah Anda yakin?")) {
+          state.selectedYear = parseInt(e.target.value);
+          initMonth(state.selectedYear, state.selectedMonth);
+          renderCalendar();
+          renderDays();
+          saveState();
+        } else {
+          e.target.value = state.selectedYear;
+        }
+      });
+      
+      document.getElementById('select-month').addEventListener('change', (e) => {
+        const hasActiveDays = state.entries.some(ent => ent.enabled);
+        if (!hasActiveDays || confirm("Mengubah bulan akan mereset jurnal untuk bulan ini. Apakah Anda yakin?")) {
+          state.selectedMonth = parseInt(e.target.value);
+          initMonth(state.selectedYear, state.selectedMonth);
+          renderCalendar();
+          renderDays();
+          saveState();
+        } else {
+          e.target.value = state.selectedMonth;
+        }
+      });
+
+      // Verify entries match selected Year/Month, generate if missing/invalid
+      checkAndInitMonth();
+      
+      // Render
+      renderCalendar();
+      renderDays();
+    });
+
+    // Verify if state.entries contains valid days for chosen month, otherwise init
+    function checkAndInitMonth() {
+      const year = state.selectedYear;
+      const month = state.selectedMonth;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      
+      let isValid = state.entries && state.entries.length === daysInMonth;
+      if (isValid) {
+        // Compare first date format to check mismatch
+        const firstDate = new Date(year, month, 1);
+        const expectedStr = `1 ${getIndonesianMonthName(month)} ${year}`;
+        if (state.entries[0].tanggal !== expectedStr) {
+          isValid = false;
+        }
+      }
+      
+      if (!isValid) {
+        initMonth(year, month);
+      }
+    }
+
+    // Initialize full month entries (weekdays pre-enabled, weekends disabled)
+    function initMonth(year, month) {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const defaultHours = state.profile.jam_default || "08.00 – 16.00";
+      const newEntries = [];
+      
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(year, month, d);
+        const dayOfWeek = date.getDay();
+        const dayName = getIndonesianDayName(dayOfWeek);
+        const dateStr = `${d} ${getIndonesianMonthName(month)} ${year}`;
+        
+        // Default weekdays are enabled, weekends are disabled
+        const enabled = (dayOfWeek !== 0 && dayOfWeek !== 6);
+        
+        newEntries.push({
+          hari: dayName,
+          tanggal: dateStr,
+          jam: defaultHours,
+          enabled: enabled,
+          kegiatan: [...(state.defaultTasks || [])],
+          keterangan: ""
+        });
+      }
+      
+      state.entries = newEntries;
+      saveState();
+    }
+
+    // Simpan state ke LocalStorage
+    function saveState() {
+      localStorage.setItem('journal_app_state', JSON.stringify(state));
+    }
+
+    // Toast alert helper
+    function showToast(title, desc) {
+      const toast = document.getElementById('toast-alert');
+      document.getElementById('toast-title').innerText = title;
+      document.getElementById('toast-desc').innerText = desc;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Get Indonesian Day Name
+    function getIndonesianDayName(dayIndex) {
+      const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      return days[dayIndex];
+    }
+
+    // Get Indonesian Month Name
+    function getIndonesianMonthName(monthIndex) {
+      const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      return months[monthIndex];
+    }
+
+    // Render Calendar Grid in Sidebar
+    function renderCalendar() {
+      const year = state.selectedYear;
+      const month = state.selectedMonth;
+      
+      const firstDay = new Date(year, month, 1).getDay(); // Day of week for 1st
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      
+      const gridContainer = document.getElementById('calendar-grid');
+      gridContainer.innerHTML = "";
+      
+      // Render offset cells
+      for (let i = 0; i < firstDay; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'calendar-day empty';
+        gridContainer.appendChild(emptyCell);
+      }
+      
+      // Render days
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(year, month, d);
+        const dayOfWeek = date.getDay();
+        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+        
+        const entry = state.entries[d - 1];
+        const isSelected = entry && entry.enabled;
+        
+        const dayCell = document.createElement('div');
+        dayCell.className = `calendar-day ${isWeekend ? 'weekend' : ''} ${isSelected ? 'selected' : ''}`;
+        dayCell.innerText = d;
+        dayCell.title = `${getIndonesianDayName(dayOfWeek)}, ${d} ${getIndonesianMonthName(month)} ${year}`;
+        
+        dayCell.addEventListener('click', () => {
+          toggleCalendarDay(d);
+        });
+        
+        gridContainer.appendChild(dayCell);
+      }
+      
+      // Update summary counter
+      const selectedCount = state.entries.filter(e => e.enabled).length;
+      document.getElementById('selected-days-count').innerText = `${selectedCount} hari terpilih`;
+    }
+
+    // Toggle single calendar day selection
+    function toggleCalendarDay(dayNum) {
+      const idx = dayNum - 1;
+      state.entries[idx].enabled = !state.entries[idx].enabled;
+      saveState();
+      renderCalendar();
+      renderDays();
+    }
+
+    // Select all weekdays in calendar
+    function selectAllWeekdays() {
+      state.entries.forEach((entry, idx) => {
+        const date = new Date(state.selectedYear, state.selectedMonth, idx + 1);
+        const dayOfWeek = date.getDay();
+        entry.enabled = (dayOfWeek !== 0 && dayOfWeek !== 6);
+      });
+      saveState();
+      renderCalendar();
+      renderDays();
+      showToast("Sukses", "Memilih semua weekdays di bulan ini.");
+    }
+    
+    // Clear all calendar days selection
+    function clearAllCalendarDays() {
+      state.entries.forEach(entry => {
+        entry.enabled = false;
+      });
+      saveState();
+      renderCalendar();
+      renderDays();
+      showToast("Sukses", "Mengosongkan semua pilihan tanggal.");
+    }
+
+    // Update hours for a specific day
+    function updateHours(index, value) {
+      state.entries[index].jam = value;
+      saveState();
+    }
+
+    // Update activity text on input change
+    function updateActivity(dayIndex, actIndex, value) {
+      state.entries[dayIndex].kegiatan[actIndex] = value;
+      saveState();
+    }
+
+    // Append new empty activity before last default task or at end
+    function addActivity(dayIndex) {
+      const entry = state.entries[dayIndex];
+      let insertIndex = entry.kegiatan.length;
+      
+      const defaults = state.defaultTasks || [];
+      if (defaults.length > 1) {
+        const lastDefault = defaults[defaults.length - 1].toLowerCase();
+        for (let i = entry.kegiatan.length - 1; i >= 0; i--) {
+          if (entry.kegiatan[i].toLowerCase().includes(lastDefault)) {
+            insertIndex = i;
+            break;
+          }
+        }
+      }
+      
+      entry.kegiatan.splice(insertIndex, 0, "");
+      saveState();
+      renderDays();
+      
+      // Auto focus the newly created input
+      const newInput = document.querySelector(`#card-${dayIndex} .activity-item:nth-child(${insertIndex + 1}) input`);
+      if (newInput) {
+        newInput.focus();
+      }
+    }
+
+    // Delete activity row
+    function deleteActivity(dayIndex, actIndex) {
+      state.entries[dayIndex].kegiatan.splice(actIndex, 1);
+      saveState();
+      renderDays();
+    }
+
+    // Toggle Presets Drawer inside day card
+    function togglePresets(index) {
+      const drawer = document.getElementById(`presets-drawer-${index}`);
+      drawer.classList.toggle('hidden');
+    }
+
+    // Add preset activity to day card
+    function addPresetToDay(dayIndex, text) {
+      const entry = state.entries[dayIndex];
+      let insertIndex = entry.kegiatan.length;
+      
+      const defaults = state.defaultTasks || [];
+      if (defaults.length > 1) {
+        const lastDefault = defaults[defaults.length - 1].toLowerCase();
+        for (let i = entry.kegiatan.length - 1; i >= 0; i--) {
+          if (entry.kegiatan[i].toLowerCase().includes(lastDefault)) {
+            insertIndex = i;
+            break;
+          }
+        }
+      }
+      
+      if (entry.kegiatan.includes(text)) {
+        showToast("Peringatan", "Kegiatan sudah ada pada hari ini.");
+        return;
+      }
+      
+      entry.kegiatan.splice(insertIndex, 0, text);
+      saveState();
+      renderDays();
+      showToast("Berhasil", "Menambahkan kegiatan dari pustaka.");
+    }
+
+    // Modal Control: Open Auto-Fill Options Modal
+    function openAutoFillModal() {
+      const activeEntries = state.entries.filter(e => e.enabled);
+      if (activeEntries.length === 0) {
+        showToast("Peringatan", "Pilih setidaknya satu tanggal di kalender.");
+        return;
+      }
+
+      const container = document.getElementById('autofill-category-checkboxes');
+      container.innerHTML = "";
+
+      const categories = Object.keys(PRESET_LIBRARY);
+      if (categories.length === 0) {
+        showToast("Error", "Pustaka kegiatan kosong. Periksa file kegiatan.json.");
+        return;
+      }
+
+      categories.forEach((cat, idx) => {
+        const item = document.createElement('label');
+        item.className = 'checkbox-item';
+        item.innerHTML = `
+          <input type="checkbox" class="autofill-cat-cb" value="${cat}" checked>
+          <span>${cat} <small style="color: var(--text-muted);">(${PRESET_LIBRARY[cat].length} item)</small></span>
+        `;
+        container.appendChild(item);
+      });
+
+      document.getElementById('autofill-modal-overlay').classList.add('active');
+    }
+
+    function closeAutoFillModal() {
+      document.getElementById('autofill-modal-overlay').classList.remove('active');
+    }
+
+    function toggleAllAutoFillCategories() {
+      const checkboxes = document.querySelectorAll('.autofill-cat-cb');
+      const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+      checkboxes.forEach(cb => cb.checked = !allChecked);
+    }
+
+    // Get checked presets from modal
+    function getSelectedAutoFillPool() {
+      const checkboxes = document.querySelectorAll('.autofill-cat-cb');
+      const checkedCats = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+      
+      const pool = [];
+      checkedCats.forEach(cat => {
+        if (PRESET_LIBRARY[cat]) {
+          pool.push(...PRESET_LIBRARY[cat]);
+        }
+      });
+      return pool;
+    }
+
+    // Helper: Apply default tasks and sampled tasks to entry
+    function applyTasksToEntry(entry, sampledTasks) {
+      const defaults = state.defaultTasks || [];
+      if (defaults.length === 0) {
+        entry.kegiatan = [...sampledTasks];
+      } else if (defaults.length === 1) {
+        entry.kegiatan = [defaults[0], ...sampledTasks];
+      } else {
+        const topItem = defaults[0];
+        const bottomItems = defaults.slice(1);
+        entry.kegiatan = [topItem, ...sampledTasks, ...bottomItems];
+      }
+    }
+
+    // Execute Auto-Fill from checked categories in modal
+    async function executeAutoFill() {
+      await loadDefaultTasks();
+      const pool = getSelectedAutoFillPool();
+      if (pool.length === 0) {
+        alert("Pilih setidaknya satu kategori kegiatan terlebih dahulu!");
+        return;
+      }
+
+      const taskCountOption = document.getElementById('autofill-task-count').value;
+      let countFilled = 0;
+
+      state.entries.forEach(entry => {
+        if (!entry.enabled) return;
+
+        // Determine how many tasks to insert
+        let tasksCount = 3;
+        if (taskCountOption === "random") {
+          tasksCount = Math.floor(Math.random() * 3) + 2; // 2, 3, or 4
+        } else {
+          tasksCount = parseInt(taskCountOption);
+        }
+
+        const sampledTasks = [];
+        let attempts = 0;
+        while (sampledTasks.length < tasksCount && attempts < 50) {
+          attempts++;
+          const randomTask = pool[Math.floor(Math.random() * pool.length)];
+          if (!sampledTasks.includes(randomTask)) {
+            sampledTasks.push(randomTask);
+          }
+        }
+
+        applyTasksToEntry(entry, sampledTasks);
+        countFilled++;
+      });
+
+      closeAutoFillModal();
+      saveState();
+      renderDays();
+      showToast("Auto-Fill Sukses", `Berhasil mengisi kegiatan otomatis untuk ${countFilled} hari kerja!`);
+    }
+
+    // Shuffle / Acak Ulang button handler
+    async function shuffleAllEntries() {
+      await loadDefaultTasks();
+      const activeEntries = state.entries.filter(e => e.enabled);
+      if (activeEntries.length === 0) {
+        showToast("Peringatan", "Pilih setidaknya satu tanggal di kalender.");
+        return;
+      }
+
+      // Collect all presets
+      let pool = getSelectedAutoFillPool();
+      if (pool.length === 0) {
+        // Fallback to all categories in PRESET_LIBRARY if modal wasn't opened yet
+        pool = [];
+        Object.keys(PRESET_LIBRARY).forEach(cat => {
+          pool.push(...PRESET_LIBRARY[cat]);
+        });
+      }
+
+      if (pool.length === 0) {
+        showToast("Error", "Pustaka kegiatan kosong. Periksa file kegiatan.json.");
+        return;
+      }
+
+      let countShuffled = 0;
+
+      state.entries.forEach(entry => {
+        if (!entry.enabled) return;
+
+        const tasksCount = Math.floor(Math.random() * 3) + 2; // 2, 3, or 4 random tasks
+        const sampledTasks = [];
+        let attempts = 0;
+        
+        while (sampledTasks.length < tasksCount && attempts < 50) {
+          attempts++;
+          const randomTask = pool[Math.floor(Math.random() * pool.length)];
+          if (!sampledTasks.includes(randomTask)) {
+            sampledTasks.push(randomTask);
+          }
+        }
+
+        applyTasksToEntry(entry, sampledTasks);
+        countShuffled++;
+      });
+
+      saveState();
+      renderDays();
+      showToast("🔀 Acak Ulang Sukses", `Berhasil mengacak ulang kombinasi kegiatan untuk ${countShuffled} hari kerja!`);
+    }
+
+    // Clear all tasks for enabled days (Clean Slate)
+    function clearAllTasks() {
+      const activeEntries = state.entries.filter(e => e.enabled);
+      if (activeEntries.length === 0) {
+        showToast("Peringatan", "Pilih setidaknya satu tanggal di kalender.");
+        return;
+      }
+
+      if (confirm("Apakah Anda yakin ingin mengosongkan seluruh isi kegiatan harian untuk semua tanggal terpilih?")) {
+        let countCleared = 0;
+        state.entries.forEach(entry => {
+          if (!entry.enabled) return;
+          entry.kegiatan = [];
+          countCleared++;
+        });
+
+        saveState();
+        renderDays();
+        showToast("🧹 Clean Slate", `Berhasil mengosongkan kegiatan harian untuk ${countCleared} hari kerja.`);
+      }
+    }
+
+    // Render cards to DOM
+    function renderDays() {
+      const container = document.getElementById('cards-container');
+      container.innerHTML = "";
+      
+      const activeEntries = state.entries.filter(e => e.enabled);
+      
+      if (activeEntries.length === 0) {
+        document.getElementById('empty-state').style.display = 'flex';
+        document.getElementById('main-actions').style.display = 'none';
+        return;
+      }
+      
+      document.getElementById('empty-state').style.display = 'none';
+      document.getElementById('main-actions').style.display = 'flex';
+      
+      state.entries.forEach((entry, dayIdx) => {
+        if (!entry.enabled) return;
+        
+        const card = document.createElement('div');
+        card.className = 'day-card';
+        card.id = `card-${dayIdx}`;
+        
+        // Header
+        const header = document.createElement('div');
+        header.className = 'card-header';
+        header.innerHTML = `
+          <div class="card-title-group">
+            <span class="day-name">${entry.hari}</span>
+            <span class="day-date">${entry.tanggal}</span>
+          </div>
+          <button class="btn btn-danger btn-sm" style="background: rgba(244, 63, 94, 0.05); border: none; padding: 4px 8px;" onclick="toggleCalendarDay(${dayIdx + 1})" title="Hapus dari draf">
+            <i class="fa fa-times"></i> Hapus
+          </button>
+        `;
+        card.appendChild(header);
+        
+        // Body container
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        
+        // Hours row
+        const hoursRow = document.createElement('div');
+        hoursRow.className = 'hours-row';
+        hoursRow.innerHTML = `
+          <label>Jam Kerja:</label>
+          <input type="text" class="hours-input" value="${entry.jam}" onchange="updateHours(${dayIdx}, this.value)">
+        `;
+        body.appendChild(hoursRow);
+        
+        // Activities Title
+        const actLabel = document.createElement('label');
+        actLabel.style.display = 'block';
+        actLabel.style.fontSize = '12px';
+        actLabel.style.fontWeight = '600';
+        actLabel.style.color = 'var(--text-secondary)';
+        actLabel.style.marginBottom = '10px';
+        actLabel.innerText = "Daftar Kegiatan Kerja:";
+        body.appendChild(actLabel);
+        
+        // Activities list container
+        const actList = document.createElement('div');
+        actList.className = 'activities-list';
+        
+        entry.kegiatan.forEach((task, actIdx) => {
+          const actItem = document.createElement('div');
+          actItem.className = 'activity-item';
+          actItem.innerHTML = `
+            <span class="activity-num">${actIdx + 1}</span>
+            <input type="text" class="activity-input" value="${task}" oninput="updateActivity(${dayIdx}, ${actIdx}, this.value)" placeholder="Tulis rincian kegiatan kerja harian...">
+            <button class="btn-delete-task" onclick="deleteActivity(${dayIdx}, ${actIdx})" title="Hapus baris kegiatan">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          `;
+          actList.appendChild(actItem);
+        });
+        body.appendChild(actList);
+        
+        // Footer buttons inside card
+        const cardFooter = document.createElement('div');
+        cardFooter.className = 'card-footer-actions';
+        cardFooter.innerHTML = `
+          <div class="card-btn-group">
+            <button class="btn btn-secondary btn-sm" onclick="addActivity(${dayIdx})">
+              <i class="fa fa-plus"></i> Tambah Baris
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="togglePresets(${dayIdx})">
+              <i class="fa fa-book"></i> Pustaka Presets
+            </button>
+          </div>
+        `;
+        body.appendChild(cardFooter);
+        
+        // Presets Drawer
+        const presetsDrawer = document.createElement('div');
+        presetsDrawer.className = 'presets-drawer hidden';
+        presetsDrawer.id = `presets-drawer-${dayIdx}`;
+        
+        let drawerHtml = `
+          <div class="presets-title"><i class="fa fa-book-open"></i> Pustaka Kegiatan Jurnal</div>
+          <div class="presets-categories">
+        `;
+        
+        Object.keys(PRESET_LIBRARY).forEach(cat => {
+          drawerHtml += `
+            <div>
+              <div class="preset-category-title">${cat}</div>
+              <div class="preset-chips">
+          `;
+          PRESET_LIBRARY[cat].forEach(presetText => {
+            drawerHtml += `
+              <button class="preset-chip" title="${presetText}" onclick="addPresetToDay(${dayIdx}, '${presetText.replace(/'/g, "\\'")}')">
+                ${presetText}
+              </button>
+            `;
+          });
+          drawerHtml += `
+              </div>
+            </div>
+          `;
+        });
+        drawerHtml += `</div>`;
+        presetsDrawer.innerHTML = drawerHtml;
+        body.appendChild(presetsDrawer);
+        
+        card.appendChild(body);
+        container.appendChild(card);
+      });
+    }
+
+    // Call POST API and download generated DOCX file
+    async function downloadDocx() {
+      const loader = document.getElementById('loading-overlay');
+      loader.classList.add('active');
+      
+      const payload = {
+        profile: state.profile,
+        entries: state.entries,
+        monthName: `${getIndonesianMonthName(state.selectedMonth)} ${state.selectedYear}`
+      };
+      
+      try {
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+        
+        if (!response.ok) {
+          const errText = await response.text();
+          throw new Error(errText || "Gagal membuat dokumen");
+        }
+        
+        const blob = await response.blob();
+        
+        let filename = `Jurnal Kerja - ${state.profile.nama} - ${getIndonesianMonthName(state.selectedMonth)} ${state.selectedYear}.docx`;
+        const disposition = response.headers.get('Content-Disposition');
+        if (disposition && disposition.indexOf('attachment') !== -1) {
+          const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+          const matches = filenameRegex.exec(disposition);
+          if (matches != null && matches[1]) { 
+            filename = decodeURIComponent(matches[1].replace(/['"]/g, '').replace("UTF-8''", ""));
+          }
+        }
+        
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        
+        loader.classList.remove('active');
+        
+        document.getElementById('success-modal-desc').innerHTML = `Dokumen <b>${filename}</b> sedang diunduh ke komputermu.<br><br>Salinan arsip dokumen ini juga telah disimpan dalam folder <b>output/</b> di dalam workspace aplikasi kamu.`;
+        document.getElementById('success-modal-overlay').classList.add('active');
+        startConfetti();
+      } catch (err) {
+        loader.classList.remove('active');
+        alert("Terjadi kesalahan saat memproses generator:\n" + err.message);
+      }
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('success-modal-overlay').classList.remove('active');
+      stopConfetti();
+    }
+
+    // Confetti Effect
+    let canvas = document.getElementById('confetti-canvas');
+    let ctx = canvas.getContext('2d');
+    let confetti = [];
+    let confettiActive = false;
+    let confettiTimeout;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function randomRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function initConfetti() {
+      confetti = [];
+      const colors = ['#10b981', '#6366f1', '#ec4899', '#f59e0b', '#3b82f6'];
+      for (let i = 0; i < 150; i++) {
+        confetti.push({
+          x: randomRange(0, canvas.width),
+          y: randomRange(-canvas.height, 0),
+          r: randomRange(5, 12),
+          d: randomRange(10, canvas.height),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          tilt: randomRange(-10, 10),
+          tiltAngleIncremental: randomRange(0.05, 0.12),
+          tiltAngle: 0
+        });
+      }
+    }
+
+    function drawConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      confetti.forEach((p, idx) => {
+        p.tiltAngle += p.tiltAngleIncremental;
+        p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+        p.x += Math.sin(p.tiltAngle);
+        p.tilt = Math.sin(p.tiltAngle - idx / 3) * 15;
+        
+        ctx.beginPath();
+        ctx.lineWidth = p.r;
+        ctx.strokeStyle = p.color;
+        ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+        ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+        ctx.stroke();
+        
+        if (p.y > canvas.height) {
+          confetti[idx] = {
+            x: randomRange(0, canvas.width),
+            y: -20,
+            r: p.r,
+            d: p.d,
+            color: p.color,
+            tilt: p.tilt,
+            tiltAngleIncremental: p.tiltAngleIncremental,
+            tiltAngle: p.tiltAngle
+          };
+        }
+      });
+      
+      if (confettiActive) {
+        requestAnimationFrame(drawConfetti);
+      }
+    }
+
+    function startConfetti() {
+      resizeCanvas();
+      initConfetti();
+      confettiActive = true;
+      drawConfetti();
+      confettiTimeout = setTimeout(() => {
+        stopConfetti();
+      }, 6000);
+    }
+
+    function stopConfetti() {
+      confettiActive = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      clearTimeout(confettiTimeout);
+    }
+  </script>
+</body>
+</html>
